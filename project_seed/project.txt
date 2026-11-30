@@ -1,0 +1,463 @@
+project definitions:
+(I'm going to define it first as functionality, we can define gui later)
+we could look at all the functions in a program & see where the inputs are
+the program could create a list of all attacker controlled data
+
+I want to from that list, see every possible direction that data can go
+gui note: I want to be clickable, like you can easily get from the 
+function name to the code
+
+The analyzer needs to understand real projects, not just isolated source files.
+- [ ] Load individual C and C++ source files.
+- [ ] Load entire project directories.
+- [ ] Support compile_commands.json compilation databases.
+- [ ] Recover actual compiler arguments.
+- [ ] Handle include directories and header files.
+- [ ] Handle compiler definitions and conditional compilation.
+- [ ] Support different C and C++ language standards.
+- [ ] Support common compiler configurations, initially Clang and GCC.
+- [ ] Identify translation units.
+- [ ] Resolve declarations and definitions.
+- [ ] Resolve functions across source files.
+- [ ] Resolve types, structures, classes, and enumerations.
+- [ ] Understand macros sufficiently to preserve meaningful source locations.
+- [ ] Handle templates and overloaded functions.
+- [ ] Report compilation and parsing errors clearly.
+- [ ] Identify unsupported language constructs.
+- [ ] Preserve exact source locations for every relevant expression and operation.
+- [ ] Avoid requiring the user to manually specify every source file.
+
+goal: Load a real C/C++ project and accurately identify its functions, variables, types, expressions, and relevant relationships.
+
+We need a structured representation of the program that the analysis engine can operate on.
+- [ ] Abstract syntax tree (AST) representation.
+- [ ] Control-flow graph (CFG) for each function.
+- [ ] Static single assignment (SSA) representation.
+- [ ] Def-use chains.
+- [ ] Use-def chains.
+- [ ] Function call graph.
+- [ ] Global symbol table.
+- [ ] Variable and parameter identification.
+- [ ] Return-value representation.
+- [ ] Expression and operation representation.
+- [ ] Type information.
+- [ ] Source-to-IR location mapping.
+- [ ] Cross-file symbol relationships.
+- [ ] Representation of branches, loops, and merge points.
+- [ ] Representation of exceptions and exceptional control flow in C++.
+- [ ] Representation of function entry and exit points.
+
+We want to understand not just variables, but the memory locations those variables can reference and modify.
+Memory objects
+- [ ] Represent stack-allocated objects.
+- [ ] Represent heap-allocated objects.
+- [ ] Represent global and static objects.
+- [ ] Represent individual structure and class fields.
+- [ ] Represent arrays and array elements.
+- [ ] Represent dynamically allocated memory.
+- [ ] Represent abstract memory regions.
+- [ ] Track memory objects across function boundaries.
+- [ ] Track object offsets and field relationships.
+- [ ] Account for unions and overlapping memory representations.
+Points-to analysis
+- [ ] Determine which abstract objects a pointer may reference.
+- [ ] Track address-of operations.
+- [ ] Track pointer assignments.
+- [ ] Track pointer copies.
+- [ ] Track pointer-to-pointer relationships.
+- [ ] Track references and aliases.
+- [ ] Distinguish must-alias from may-alias.
+- [ ] Identify when two pointers cannot alias.
+- [ ] Track pointers stored inside structures.
+- [ ] Track pointers loaded from memory.
+- [ ] Track pointers returned from functions.
+- [ ] Track pointers passed through function arguments.
+- [ ] Handle pointer arithmetic.
+- [ ] Handle pointer casts.
+- [ ] Handle arrays and pointers' overlapping semantics.
+Memory operations
+- [ ] Track memory loads.
+- [ ] Track memory stores.
+- [ ] Track indirect writes through pointers.
+- [ ] Track indirect reads through pointers.
+- [ ] Connect writes to later reads of the same abstract memory.
+- [ ] Handle strong updates when a target is sufficiently precise.
+- [ ] Handle weak updates when multiple possible targets exist.
+- [ ] Track memory copying operations.
+- [ ] Model memcpy, memmove, and related operations.
+- [ ] Track memory effects of user-defined functions.
+More advanced memory analysis
+- [ ] Field-sensitive pointer analysis.
+- [ ] Context-sensitive pointer analysis.
+- [ ] Flow-sensitive pointer analysis.
+- [ ] Heap object abstraction.
+- [ ] Allocation-site modeling.
+- [ ] Pointer escape analysis.
+- [ ] Object lifetime tracking.
+- [ ] Memory invalidation and deallocation tracking.
+- [ ] Support for C++ references, smart pointers, and object ownership patterns.
+Completion goal: Given a pointer, reconstruct what it may reference, where those references originate, what can modify the referenced memory, and where those modifications may later be observed.
+
+This is the subsystem that connects the program and memory models into useful data-flow relationships.
+Ordinary propagation
+- [ ] Track variable assignments.
+- [ ] Track value copies.
+- [ ] Track initialization.
+- [ ] Track arithmetic transformations.
+- [ ] Track type conversions.
+- [ ] Track casts.
+- [ ] Track string operations.
+- [ ] Track array operations.
+- [ ] Track function arguments.
+- [ ] Track function return values.
+- [ ] Track conditional expressions.
+- [ ] Track values stored in structures.
+- [ ] Track values retrieved from structures.
+Memory-mediated propagation
+- [ ] Follow values through pointer writes and reads.
+- [ ] Follow values through pointer-to-pointer assignments.
+- [ ] Follow values through structure fields.
+- [ ] Follow values through global memory.
+- [ ] Follow values through heap objects.
+- [ ] Follow values through arrays.
+- [ ] Follow values through memory-copy operations.
+- [ ] Connect a write in one function to a read in another.
+Interprocedural analysis
+- [ ] Track argument-to-parameter relationships.
+- [ ] Track function return-value provenance.
+- [ ] Track values through nested calls.
+- [ ] Track values through recursive functions.
+- [ ] Track values through mutually recursive functions.
+- [ ] Create function summaries.
+- [ ] Track memory modifications performed by functions.
+- [ ] Track functions that read or modify global variables.
+- [ ] Support configurable context sensitivity.
+- [ ] Resolve indirect function calls.
+- [ ] Resolve possible function-pointer targets.
+- [ ] Handle C++ virtual dispatch.
+- [ ] Handle callbacks and deferred function execution.
+Provenance queries
+- [ ] Forward analysis: where can this value go?
+- [ ] Backward analysis: where did this value come from?
+- [ ] Find all possible origins of a value.
+- [ ] Find all possible consumers of a value.
+- [ ] Find all functions influenced by a value.
+- [ ] Find all values influencing a particular operation.
+- [ ] Find memory objects influenced by a value.
+- [ ] Find all writes that may affect a selected read.
+- [ ] Find paths between two selected program locations.
+Completion goal: The user can select an arbitrary value and investigate its known propagation through the codebase, regardless of whether a vulnerability has been identified.
+
+Tracking values alone does not tell us whether a particular relationship can occur under the program's conditions.
+Control-flow reasoning
+- [ ] Track conditional branches.
+- [ ] Track branch conditions.
+- [ ] Track loop conditions.
+- [ ] Track control-flow merges.
+- [ ] Track path-specific data-flow relationships.
+- [ ] Identify values that are modified differently on separate branches.
+- [ ] Track execution conditions associated with a finding.
+- [ ] Identify certain infeasible paths where supported by the analysis.
+Implicit flows
+- [ ] Identify control-dependent assignments.
+- [ ] Track when a condition influences a result.
+- [ ] Distinguish explicit from implicit data flows.
+- [ ] Make implicit-flow tracking configurable to manage false positives.
+Value properties
+- [ ] Integer range analysis.
+- [ ] Lower and upper bound tracking.
+- [ ] Nullness analysis.
+- [ ] Length tracking.
+- [ ] Type and representation constraints.
+- [ ] Enumeration constraints.
+- [ ] Selected object-state properties.
+- [ ] Integer overflow and underflow analysis.
+- [ ] Numeric conversion tracking.
+Validation-to-use reasoning
+- [ ] Identify validation operations.
+- [ ] Determine what property a validation establishes.
+- [ ] Track the branch protected by the validation.
+- [ ] Connect validation to eventual use.
+- [ ] Detect modifications after validation.
+- [ ] Identify when a previously established property no longer holds.
+- [ ] Identify when validation applies to a different value than the one eventually used.
+- [ ] Detect missing or incomplete bounds checks.
+- [ ] Track whether a value remains within a required range at an array access or memory operation.
+This is where the earlier validation-aware analysis concept fits into the larger system.
+6. Function summaries and external API models
+Core
+A static analyzer cannot understand an entire C/C++ ecosystem by inspecting only user-written function bodies. It needs models for important external functions.
+- [ ] Generate summaries for analyzed functions.
+- [ ] Track parameters read by a function.
+- [ ] Track parameters modified by a function.
+- [ ] Track values returned by a function.
+- [ ] Track global memory read by a function.
+- [ ] Track global memory modified by a function.
+- [ ] Track allocations and deallocations.
+- [ ] Track functions that retain pointers.
+- [ ] Track functions that copy memory.
+- [ ] Track functions that validate input.
+- [ ] Track functions that propagate data to other operations.
+- [ ] Support manually authored function summaries.
+- [ ] Support reusable library models.
+- [ ] Support user-configurable summaries.
+- [ ] Represent unknown function effects explicitly.
+- [ ] Report when an unknown function interrupts a flow analysis.
+Initial library coverage
+- [ ] C standard library.
+- [ ] POSIX APIs.
+- [ ] Linux system calls and common system interfaces.
+- [ ] File and filesystem APIs.
+- [ ] Socket and networking APIs.
+- [ ] Process creation and execution APIs.
+- [ ] Memory allocation APIs.
+- [ ] Common C++ standard library operations.
+- [ ] Common threading and synchronization APIs.
+The important design rule: an unknown function must not silently erase a flow relationship or be assumed to preserve every property.
+7. Function-pointer, callback, and asynchronous analysis
+Important
+- [ ] Identify function-pointer declarations.
+- [ ] Track function-pointer assignments.
+- [ ] Track possible indirect-call targets.
+- [ ] Distinguish known and unresolved targets.
+- [ ] Track callbacks passed as arguments.
+- [ ] Track callback registration.
+- [ ] Track callback invocation.
+- [ ] Track lambda captures by value.
+- [ ] Track lambda captures by reference.
+- [ ] Track data transferred into closures.
+- [ ] Track task submission.
+- [ ] Track task execution relationships.
+- [ ] Track event-handler registration.
+- [ ] Track possible execution boundaries.
+- [ ] Distinguish possible scheduling relationships from proven execution order.
+- [ ] Add models for common C++ callback and task APIs.
+We should initially focus on static callback relationships, not attempt to solve arbitrary multithreaded scheduling.
+8. Program lifetime and memory-safety analysis
+Important
+This is a natural extension of the memory model.
+- [ ] Track allocation sites.
+- [ ] Track deallocation sites.
+- [ ] Track object lifetimes.
+- [ ] Detect possible use-after-free.
+- [ ] Detect double-free conditions.
+- [ ] Detect potential memory leaks.
+- [ ] Detect invalid or unsafe memory access.
+- [ ] Identify possible null dereferences.
+- [ ] Identify out-of-bounds accesses.
+- [ ] Track buffer sizes and lengths.
+- [ ] Track allocation-size calculations.
+- [ ] Track integer overflow affecting allocation sizes.
+- [ ] Identify uninitialized-value propagation.
+- [ ] Track ownership transfers.
+- [ ] Model relevant C++ constructors and destructors.
+- [ ] Understand common RAII patterns.
+- [ ] Model selected smart-pointer semantics.
+A complete lifetime analysis will require more than ordinary taint propagation. It needs object-state tracking and a sufficiently precise memory model.
+9. Security analysis and vulnerability detection
+Important
+We should make vulnerability detectors modular. Each detector should query the shared analysis engine instead of independently rebuilding data-flow logic.
+Input and trust analysis
+- [ ] Identify external input sources.
+- [ ] Identify attacker-influenced values.
+- [ ] Track input transformations.
+- [ ] Identify validation and sanitization operations.
+- [ ] Track trust-related properties.
+- [ ] Identify sensitive operations.
+Vulnerability classes
+- [ ] Buffer overflows.
+- [ ] Out-of-bounds reads and writes.
+- [ ] Use-after-free.
+- [ ] Double-free.
+- [ ] Null-pointer dereferences.
+- [ ] Uninitialized memory usage.
+- [ ] Integer overflow and underflow.
+- [ ] Integer conversion and truncation problems.
+- [ ] Format-string vulnerabilities.
+- [ ] Command injection.
+- [ ] Path traversal.
+- [ ] Unsafe file operations.
+- [ ] Dangerous process execution.
+- [ ] Unsafe memory-copy operations.
+- [ ] Inadequate input validation.
+- [ ] Security-sensitive authorization checks.
+- [ ] Potential race-related access problems, subject to a later concurrency model.
+Security context
+- [ ] Distinguish sources, sinks, validators, and sanitizers.
+- [ ] Model context-dependent sanitization.
+- [ ] Avoid assuming that a conversion makes a value universally safe.
+- [ ] Track validation properties separately from taint status.
+- [ ] Explain exactly why a particular operation is considered dangerous.
+10. Analysis confidence, evidence, and uncertainty
+Core
+This is a major product-quality requirement, not an optional reporting feature.
+
+We should never present an approximation as a proven fact.
+- [ ] Attach source locations to every meaningful flow edge.
+- [ ] Record the operation responsible for each propagation step.
+- [ ] Record whether a relationship is definite or possible.
+- [ ] Distinguish must-alias and may-alias evidence.
+- [ ] Identify unresolved function targets.
+- [ ] Identify unknown external function effects.
+- [ ] Identify unsupported language constructs.
+- [ ] Record when an analysis budget is exhausted.
+- [ ] Record when a graph or path is truncated.
+- [ ] Explain why an edge exists.
+- [ ] Explain why a finding was generated.
+- [ ] Explain what the analyzer could not establish.
+- [ ] Preserve analysis provenance so results can be independently inspected.
+- [ ] Distinguish "no flow found" from "flow ruled out."
+A graph that honestly shows uncertainty is better than a graph that falsely looks complete.
+11. Interactive investigation interface
+Core product feature
+The interface should be built around exploring arbitrary program relationships, not exclusively reviewing vulnerability alerts.
+Project explorer
+- [ ] Browse project files.
+- [ ] Browse functions and methods.
+- [ ] Browse classes and structures.
+- [ ] Browse global variables.
+- [ ] Search symbols.
+- [ ] Search function names and identifiers.
+- [ ] Navigate directly to source locations.
+Function explorer
+- [ ] View function definitions.
+- [ ] View parameters and return types.
+- [ ] View callers and callees.
+- [ ] View argument-to-parameter relationships.
+- [ ] View function memory effects.
+- [ ] View function summaries.
+- [ ] View indirect-call relationships.
+Value explorer
+- [ ] Select a variable or expression.
+- [ ] Show its origin.
+- [ ] Show assignments and transformations.
+- [ ] Show function transfers.
+- [ ] Show memory-mediated relationships.
+- [ ] Show possible destinations.
+- [ ] Show sensitive operations influenced by it.
+- [ ] Filter by function, file, operation, and relationship type.
+Memory explorer
+- [ ] Select a pointer.
+- [ ] Display possible points-to targets.
+- [ ] Display aliases.
+- [ ] Display reads and writes.
+- [ ] Display structure fields.
+- [ ] Display pointer chains.
+- [ ] Display allocation and deallocation relationships.
+- [ ] Display unresolved memory relationships.
+Graph visualization
+- [ ] Interactive data-flow graphs.
+- [ ] Interactive call graphs.
+- [ ] Memory relationship graphs.
+- [ ] Validation-to-use graphs.
+- [ ] Source-to-sink paths.
+- [ ] Backward and forward navigation.
+- [ ] Expand and collapse functions.
+- [ ] Navigate from graph edges directly to source code.
+- [ ] Show the evidence behind each edge.
+- [ ] Distinguish possible relationships from definite ones.
+- [ ] Filter and simplify large graphs.
+- [ ] Compare multiple potential paths.
+Finding explorer
+- [ ] List findings.
+- [ ] Display severity and confidence.
+- [ ] Display source and sink.
+- [ ] Display complete available evidence.
+- [ ] Show the relevant execution conditions.
+- [ ] Show unresolved analysis steps.
+- [ ] Allow findings to be marked as reviewed.
+- [ ] Support notes and triage status.
+- [ ] Export findings.
+12. Performance and scalability
+Important
+A project with sophisticated analysis that takes hours to scan every time is not particularly useful.
+- [ ] Incremental project analysis.
+- [ ] Cache parsed translation units.
+- [ ] Cache function summaries.
+- [ ] Cache analysis results.
+- [ ] Parallelize independent analysis tasks.
+- [ ] Avoid unnecessary whole-program recomputation.
+- [ ] Support configurable analysis budgets.
+- [ ] Support configurable context sensitivity.
+- [ ] Bound recursive analysis safely.
+- [ ] Manage graph memory consumption.
+- [ ] Support large codebases.
+- [ ] Profile CPU and memory usage.
+- [ ] Provide progress and analysis diagnostics.
+- [ ] Allow selective analysis of functions or files.
+13. CLI, configuration, and integrations
+Important
+- [ ] CLI project scanning.
+- [ ] CLI function and symbol queries.
+- [ ] CLI forward and backward data-flow queries.
+- [ ] CLI points-to and alias queries.
+- [ ] CLI finding reports.
+- [ ] Configuration file.
+- [ ] Configurable source and sink definitions.
+- [ ] Configurable function summaries.
+- [ ] Configurable analysis scope.
+- [ ] JSON output.
+- [ ] SARIF output for compatible security tooling.
+- [ ] Graph export.
+- [ ] Machine-readable analysis API.
+- [ ] IDE integration, potentially VS Code.
+- [ ] CI integration.
+14. Testing, benchmarking, and validation
+Core
+This should be developed alongside the analyzer, not at the end.
+Synthetic test suite
+- [ ] Basic assignment tests.
+- [ ] Function argument and return tests.
+- [ ] Pointer aliasing tests.
+- [ ] Pointer-to-pointer tests.
+- [ ] Structure-field tests.
+- [ ] Global-state tests.
+- [ ] Heap-memory tests.
+- [ ] Function-pointer tests.
+- [ ] Virtual-dispatch tests.
+- [ ] Callback tests.
+- [ ] Recursion tests.
+- [ ] Control-flow tests.
+- [ ] Validation tests.
+- [ ] Unknown-function tests.
+- [ ] Negative tests for unrelated values.
+- [ ] Tests for uncertainty and truncation.
+Comparative testing
+- [ ] Establish a baseline using Nyx.
+- [ ] Compare results with CodeQL.
+- [ ] Compare relevant pointer-analysis behavior with SVF.
+- [ ] Compare selected diagnostics with Clang Static Analyzer.
+- [ ] Explain disagreements between tools.
+- [ ] Record false positives.
+- [ ] Record missed relationships.
+- [ ] Measure runtime and memory consumption.
+Evaluation metrics
+- [ ] Data-flow relationship recall.
+- [ ] False relationship rate.
+- [ ] Pointer-target precision.
+- [ ] Indirect-call target coverage.
+- [ ] Path completeness.
+- [ ] Unresolved relationship rate.
+- [ ] Vulnerability detection precision and recall.
+- [ ] Analysis time.
+- [ ] Peak memory usage.
+- [ ] Incremental-analysis performance.
+The test suite should eventually be public. It could become one of the strongest demonstrations of the project's engineering quality.
+15. Documentation and engineering quality
+Important
+- [ ] Architecture documentation.
+- [ ] Internal representation documentation.
+- [ ] Memory model documentation.
+- [ ] Points-to analysis documentation.
+- [ ] Data-flow semantics documentation.
+- [ ] Function-summary format specification.
+- [ ] Security rule documentation.
+- [ ] Supported-language-feature documentation.
+- [ ] Known limitations documentation.
+- [ ] Reproducible benchmark instructions.
+- [ ] Installation and build instructions.
+- [ ] Example projects.
+- [ ] Technical design decisions.
+- [ ] Regression test documentation
+
+Existing components for all of those:
